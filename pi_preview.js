@@ -30,7 +30,7 @@ async function buildPDF(r,photos){ await hallLoad();
   if(s.value){ doc.setTextColor(15,34,51); doc.setFont('helvetica','bold'); doc.setFontSize(9.5); doc.text(T(`Recommended IDV: Rs. ${inr(s.value)}`),W-M-3,y+15,{align:'right'}) }
   y+=23;
   const sect=(t)=>{ if(y>H-30){doc.addPage(); y=M+4} doc.setFillColor(...NAVY); doc.rect(M,y,1.6,5,'F'); doc.setTextColor(11,58,91); doc.setFont('helvetica','bold'); doc.setFontSize(9.5); doc.text(T(t).toUpperCase(),M+3.5,y+3.9); y+=7 };
-  const tbl=(opt)=>{ doc.autoTable(Object.assign({startY:y,margin:{left:M,right:M,top:M+4,bottom:16},theme:'grid',styles:{fontSize:7.8,cellPadding:1.5,textColor:[15,34,51],lineColor:[214,221,229],lineWidth:0.15,overflow:'linebreak'},headStyles:{fillColor:[230,236,242],textColor:[11,58,91],fontStyle:'bold'}},opt)); y=doc.lastAutoTable.finalY+5 };
+  const tbl=(opt)=>{ doc.autoTable(Object.assign({startY:y,margin:{left:M,right:M,top:M+4,bottom:16},theme:'grid',styles:{fontSize:7.5,cellPadding:1.1,textColor:[15,34,51],lineColor:[214,221,229],lineWidth:0.15,overflow:'linebreak'},headStyles:{fillColor:[230,236,242],textColor:[11,58,91],fontStyle:'bold'}},opt)); y=doc.lastAutoTable.finalY+5 };
   const kv=(pairs)=>{ const rows=[]; const f=pairs.filter(x=>x); for(let k=0;k<f.length;k+=2){ const a=f[k],b=f[k+1]||['','']; rows.push([T(a[0]),T(a[1]||'-'),T(b[0]),T(b[0]?(b[1]||'-'):'')]) }
     tbl({body:rows,columnStyles:{0:{cellWidth:34,fillColor:[246,248,250],fontStyle:'bold',textColor:[74,93,112]},1:{cellWidth:CW/2-34},2:{cellWidth:34,fillColor:[246,248,250],fontStyle:'bold',textColor:[74,93,112]},3:{cellWidth:CW/2-34}}}) };
   sect('Inspection & proposer');
@@ -70,16 +70,16 @@ async function buildPDF(r,photos){ await hallLoad();
       columnStyles:{0:{cellWidth:36,fontStyle:'bold'},1:{cellWidth:CW/2-36},2:{cellWidth:36,fontStyle:'bold'}}});
   } else {
   }
-  tbl({head:[['Inspection observations']],body:[[T(v.extraNotes||'No observations recorded.')]],styles:{fontSize:8,cellPadding:1.8,textColor:[15,34,51]},headStyles:{fillColor:[230,236,242],textColor:[11,58,91],fontStyle:'bold'}});
+  tbl({head:[['Inspection observations']],body:[[T(v.extraNotes||'No observations recorded.')]],styles:{fontSize:7.6,cellPadding:1.3,textColor:[15,34,51]},headStyles:{fillColor:[230,236,242],textColor:[11,58,91],fontStyle:'bold'}});
   tbl({head:[['Break-in inspection - scope, limitation & disclaimer']],body:SCOPE.map((t2,k)=>[T(`${k+1}. ${t2}`)]),theme:'plain',
-    styles:{fontSize:6.9,cellPadding:{top:0.55,bottom:0.55,left:1.6,right:1.6},textColor:[50,64,80]},headStyles:{fillColor:[230,236,242],textColor:[11,58,91],fontStyle:'bold',fontSize:7.8,cellPadding:1.5},
+    styles:{fontSize:6.5,cellPadding:{top:0.35,bottom:0.35,left:1.5,right:1.5},textColor:[50,64,80]},headStyles:{fillColor:[230,236,242],textColor:[11,58,91],fontStyle:'bold',fontSize:7.8,cellPadding:1.5},
     tableLineColor:[214,221,229],tableLineWidth:0.15});
   // inspector signature + seal (bottom right of page 1)
   const sgImg=(typeof HALL!=='undefined'&&HALL.sig)||bImg('sig')||r.sign.insp, seal=null;
-  const sealD=27, sgH=30, sgW=(()=>{ try{ const ip=doc.getImageProperties(sgImg); return Math.min(62,sgH*ip.width/ip.height) }catch(e){ return 46 } })();
-  const blkW=(seal?sealD+4:0)+sgW, sh=sgH;
-  let dy=Math.max(y+3, H-14-sh-11);
-  if(dy+sh+6>H-12){ doc.addPage(); dy=M+4 }
+  let sealD=27, sgH=24, sgW=(()=>{ try{ const ip=doc.getImageProperties(sgImg); return Math.min(62,sgH*ip.width/ip.height) }catch(e){ return 46 } })();
+  let blkW=(seal?sealD+4:0)+sgW, sh=sgH;
+  let dy=Math.max(y+2, H-14-sh-11);
+  if(dy+sh+11>H-11){ const av=H-22-(y+2); if(av>=15){ const f=av/sh; sgH*=f; sgW*=f; sh=sgH; blkW=sgW; dy=y+2 } else { doc.addPage(); dy=M+4 } }
   const bx=W-M-blkW;
   if(seal){ try{ doc.addImage(seal,imgFmt(seal),bx,dy,sealD,sealD) }catch(e){} }
   if(sgImg){ try{ doc.addImage(sgImg,imgFmt(sgImg),W-M-sgW,dy,sgW,sgH) }catch(e){} }
