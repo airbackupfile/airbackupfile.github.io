@@ -71,22 +71,24 @@ async function buildPDF(r,photos){ await hallLoad();
   } else {
   }
   tbl({head:[['Inspection observations']],body:[[T(v.extraNotes||'No observations recorded.')]],styles:{fontSize:7.6,cellPadding:1.3,textColor:[15,34,51]},headStyles:{fillColor:[230,236,242],textColor:[11,58,91],fontStyle:'bold'}});
-  tbl({head:[['Break-in inspection - scope, limitation & disclaimer']],body:SCOPE.map((t2,k)=>[T(`${k+1}. ${t2}`)]),theme:'plain',
+  const sgImg=(typeof HALL!=='undefined'&&HALL.sig)||bImg('sig')||r.sign.insp, seal=null;
+  let sealD=27, sgH=24, sgW=(()=>{ try{ const ip=doc.getImageProperties(sgImg); return Math.min(52,sgH*ip.width/ip.height) }catch(e){ return 46 } })();
+  if(sgW>52){ sgH*=52/sgW; sgW=52 }
+  const sigCol=Math.max(sgW,40)+5, yDisc=y, pgDisc=doc.internal.getNumberOfPages();
+  tbl({margin:{left:M,right:M+sigCol,top:M+4,bottom:16},head:[['Break-in inspection - scope, limitation & disclaimer']],body:SCOPE.map((t2,k)=>[T(`${k+1}. ${t2}`)]),theme:'plain',
     styles:{fontSize:6.5,cellPadding:{top:0.35,bottom:0.35,left:1.5,right:1.5},textColor:[50,64,80]},headStyles:{fillColor:[230,236,242],textColor:[11,58,91],fontStyle:'bold',fontSize:7.8,cellPadding:1.5},
     tableLineColor:[214,221,229],tableLineWidth:0.15});
   // inspector signature + seal (bottom right of page 1)
-  const sgImg=(typeof HALL!=='undefined'&&HALL.sig)||bImg('sig')||r.sign.insp, seal=null;
-  let sealD=27, sgH=24, sgW=(()=>{ try{ const ip=doc.getImageProperties(sgImg); return Math.min(62,sgH*ip.width/ip.height) }catch(e){ return 46 } })();
-  let blkW=(seal?sealD+4:0)+sgW, sh=sgH;
-  let dy=Math.max(y+2, H-14-sh-11);
-  if(dy+sh+11>H-11){ const av=H-22-(y+2); if(av>=15){ const f=av/sh; sgH*=f; sgW*=f; sh=sgH; blkW=sgW; dy=y+2 } else { doc.addPage(); dy=M+4 } }
+  let blkW=Math.max(sgW,40), sh=sgH, dy;
+  if(doc.internal.getNumberOfPages()===pgDisc){ doc.setPage(pgDisc); dy=yDisc+6 }   // beside the disclaimer, same page
+  else { dy=Math.max(y+2, H-14-sh-11); if(dy+sh+11>H-11){ doc.addPage(); dy=M+4 } }
   const bx=W-M-blkW;
   if(seal){ try{ doc.addImage(seal,imgFmt(seal),bx,dy,sealD,sealD) }catch(e){} }
   if(sgImg){ try{ doc.addImage(sgImg,imgFmt(sgImg),W-M-sgW,dy,sgW,sgH) }catch(e){} }
   doc.setDrawColor(190,200,212); doc.line(bx,dy+sh+1.5,W-M,dy+sh+1.5);
   doc.setTextColor(15,34,51); doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.text('Inspector / Surveyor',W-M-blkW/2,dy+sh+5.2,{align:'center'});
   doc.setFont('helvetica','normal'); doc.setFontSize(7.2); doc.setTextColor(110,122,135); doc.text(T(fmtD(i.dt)),W-M-blkW/2,dy+sh+8.8,{align:'center'});
-  if(settings.disclaimer){ doc.setFontSize(6.3); doc.setTextColor(130,140,150); const ll=doc.splitTextToSize(T(settings.disclaimer),bx-M-6).slice(0,3); doc.text(ll,M,dy+sh+2) }
+  if(settings.disclaimer){ doc.setFontSize(6.3); doc.setTextColor(130,140,150); const ll=doc.splitTextToSize(T(settings.disclaimer),CW).slice(0,3); doc.text(ll,M,Math.max(y,dy+sh+12)) }
   // photos from page 2: 6 per page (2 x 3), card style
   const slots=photoSlots(r.vtype).map(x=>[x[0],x[1],0]).concat(r.extras.map(e=>[e.slot,e.label||'Damage close-up',1]));
   const ph=slots.filter(x=>photos[x[0]]&&photos[x[0]].img);
