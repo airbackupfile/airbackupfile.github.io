@@ -1,3 +1,17 @@
+// Re-draws the bottom band of a photo so any old date/time stamp is removed (keeps reg. no. + photo name)
+async function cleanStamp(o,txt){
+  try{
+    const im=await loadImg(o.img); const w=im.naturalWidth,h=im.naturalHeight;
+    const fs=Math.max(12,Math.round(w/48)), bh=Math.round(fs*1.9);
+    const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d');
+    x.drawImage(im,0,0,w,h-bh,0,0,w,h-bh);
+    x.drawImage(im,0,h-bh-2,w,2,0,h-bh,w,bh);           // stretch the line just above the old band
+    x.fillStyle='rgba(0,0,0,.55)'; x.fillRect(0,h-bh,w,bh);
+    x.fillStyle='#fff'; x.font=`600 ${fs}px "IBM Plex Sans",Arial,sans-serif`; x.textBaseline='middle';
+    x.fillText(txt,Math.round(fs*0.6),h-bh/2,w-fs);
+    return Object.assign({},o,{img:c.toDataURL('image/jpeg',0.8),w,h});
+  }catch(e){ return o }
+}
 var HALL={};async function hallLoad(){if(HALL.ok)return;const get=u=>fetch(u).then(x=>x.ok?x.blob():null).then(b=>b?new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)}):null).catch(()=>null);HALL.mark=await get('/hallmark.jpg');HALL.sig=await get('/stamp_sign.jpg');HALL.ok=1}
 async function buildPDF(r,photos){ await hallLoad();
   if(!window.jspdf||!window.jspdf.jsPDF) throw new Error('PDF library did not load — check your internet connection and reload.');
@@ -92,6 +106,8 @@ async function buildPDF(r,photos){ await hallLoad();
   // photos from page 2: 6 per page (2 x 3), card style
   const slots=photoSlots(r.vtype).map(x=>[x[0],x[1],0]).concat(r.extras.map(e=>[e.slot,e.label||'Damage close-up',1]));
   const ph=slots.filter(x=>photos[x[0]]&&photos[x[0]].img);
+  photos=Object.assign({},photos);
+  for(const x of ph){ photos[x[0]]=await cleanStamp(photos[x[0]],`${v.regNo||'REG NO. N/A'} | ${photos[x[0]].label||x[1]}`) }
   if(ph.length){
     const per=6, gap=6, cw=(CW-gap)/2, ch=cw*0.75, capH=9, cardH=ch+capH, vgap=7;
     const pages=Math.ceil(ph.length/per);
