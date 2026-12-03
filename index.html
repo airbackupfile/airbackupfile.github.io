@@ -171,7 +171,7 @@ window.AIRApp={
   const need={register:['surveyJobs','renderAll'],report:['MOTOR SURVEY REPORT'],assessment:['Assessment Sheet']};
   for(const k of Object.keys(need)){let h='';try{h=typeof src[k]==='string'?decode64(src[k]):''}catch(e){}
    if(!h||!need[k].every(x=>h.includes(x)))throw new Error('The file is missing a required part of the application ('+k+'). Nothing was changed.')}
-  const bm=text.match(/const AIR_BUILD='2026-12-03.1810']+)'/);const build=bm?bm[1]:'0';
+  const bm=text.match(/const AIR_BUILD='([^']+)'/);const build=bm?bm[1]:'0';
   return {src,build}
  },
  async install(p){await idbSet({sources:p.src,build:p.build,installedAt:new Date().toISOString()})},
